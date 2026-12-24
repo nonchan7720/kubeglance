@@ -28,11 +28,11 @@ func q(s string) resource.Quantity { return resource.MustParse(s) }
 
 func TestWatcherResolvesOwnersAndSums(t *testing.T) {
 	client := fake.NewClientset(
-		&appsv1.ReplicaSet{ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "web-abc", UID: "rs1",
-			OwnerReferences: []metav1.OwnerReference{ctrl("Deployment", "web", "d1")}}},
-		&batchv1.Job{ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "backup-123", UID: "j1",
-			OwnerReferences: []metav1.OwnerReference{ctrl("CronJob", "backup", "cj1")}}},
-		&corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "web-abc-x", OwnerReferences: []metav1.OwnerReference{ctrl("ReplicaSet", "web-abc", "rs1")}},
+		&appsv1.ReplicaSet{Namespace: "app", Name: "web-abc", UID: "rs1",
+			OwnerReferences: []metav1.OwnerReference{ctrl("Deployment", "web", "d1")}},
+		&batchv1.Job{Namespace: "app", Name: "backup-123", UID: "j1",
+			OwnerReferences: []metav1.OwnerReference{ctrl("CronJob", "backup", "cj1")}},
+		&corev1.Pod{Namespace: "app", Name: "web-abc-x", OwnerReferences: []metav1.OwnerReference{ctrl("ReplicaSet", "web-abc", "rs1")},
 			Spec: corev1.PodSpec{NodeName: "n1", Containers: []corev1.Container{
 				{Name: "app", Resources: corev1.ResourceRequirements{
 					Requests: corev1.ResourceList{corev1.ResourceCPU: q("100m"), corev1.ResourceMemory: q("64Mi")},
@@ -41,12 +41,12 @@ func TestWatcherResolvesOwnersAndSums(t *testing.T) {
 					Requests: corev1.ResourceList{corev1.ResourceCPU: q("50m")},
 					Limits:   corev1.ResourceList{corev1.ResourceCPU: q("100m"), corev1.ResourceMemory: q("128Mi")}}},
 			}}},
-		&corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "backup-123-y", OwnerReferences: []metav1.OwnerReference{ctrl("Job", "backup-123", "j1")}}},
-		&corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "db-0", OwnerReferences: []metav1.OwnerReference{ctrl("StatefulSet", "db", "s1")}},
+		&corev1.Pod{Namespace: "app", Name: "backup-123-y", OwnerReferences: []metav1.OwnerReference{ctrl("Job", "backup-123", "j1")}},
+		&corev1.Pod{Namespace: "app", Name: "db-0", OwnerReferences: []metav1.OwnerReference{ctrl("StatefulSet", "db", "s1")},
 			Spec: corev1.PodSpec{Containers: []corev1.Container{{Resources: corev1.ResourceRequirements{
 				Requests: corev1.ResourceList{corev1.ResourceCPU: q("1")}}}}}}, // no limits
-		&corev1.Pod{ObjectMeta: metav1.ObjectMeta{Namespace: "kube-system", Name: "etcd-n1", OwnerReferences: []metav1.OwnerReference{ctrl("Node", "n1", "n1")}}},
-		&corev1.Node{ObjectMeta: metav1.ObjectMeta{Name: "n1", Labels: map[string]string{"node-role.kubernetes.io/control-plane": "true"}},
+		&corev1.Pod{Namespace: "kube-system", Name: "etcd-n1", OwnerReferences: []metav1.OwnerReference{ctrl("Node", "n1", "n1")}},
+		&corev1.Node{Name: "n1", Labels: map[string]string{"node-role.kubernetes.io/control-plane": "true"},
 			Status: corev1.NodeStatus{
 				Allocatable: corev1.ResourceList{corev1.ResourceCPU: q("4"), corev1.ResourceMemory: q("8Gi")},
 				Capacity:    corev1.ResourceList{corev1.ResourceCPU: q("4"), corev1.ResourceMemory: q("8Gi")},
@@ -112,15 +112,15 @@ func TestConvertRoundSumsContainers(t *testing.T) {
 	at := time.Date(2026, 1, 1, 0, 0, 0, 500, time.UTC)
 	r := convertRound(at,
 		&metricsv1beta1.NodeMetricsList{Items: []metricsv1beta1.NodeMetrics{{
-			ObjectMeta: metav1.ObjectMeta{Name: "n1"},
-			Usage:      corev1.ResourceList{corev1.ResourceCPU: q("1500m"), corev1.ResourceMemory: q("2Gi")}}}},
+			Name:  "n1",
+			Usage: corev1.ResourceList{corev1.ResourceCPU: q("1500m"), corev1.ResourceMemory: q("2Gi")}}}},
 		&metricsv1beta1.PodMetricsList{Items: []metricsv1beta1.PodMetrics{{
-			ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "p"},
+			Namespace: "app", Name: "p",
 			Containers: []metricsv1beta1.ContainerMetrics{
 				{Name: "app", Usage: corev1.ResourceList{corev1.ResourceCPU: q("10m"), corev1.ResourceMemory: q("10Mi")}},
 				{Name: "proxy", Usage: corev1.ResourceList{corev1.ResourceCPU: q("20m"), corev1.ResourceMemory: q("20Mi")}},
 			}}, {
-			ObjectMeta: metav1.ObjectMeta{Namespace: "app", Name: "single"},
+			Namespace: "app", Name: "single",
 			Containers: []metricsv1beta1.ContainerMetrics{
 				{Name: "only", Usage: corev1.ResourceList{corev1.ResourceCPU: q("5m")}},
 			}}}},
