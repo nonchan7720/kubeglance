@@ -13,7 +13,7 @@ import (
 )
 
 func nodeWithWindow(name string, w time.Duration) metricsv1beta1.NodeMetrics {
-	return metricsv1beta1.NodeMetrics{ObjectMeta: metav1.ObjectMeta{Name: name}, Window: metav1.Duration{Duration: w}}
+	return metricsv1beta1.NodeMetrics{Name: name, Window: metav1.Duration{Duration: w}}
 }
 
 // nodeMetrics is a metrics clientset whose node list returns nodes. The
@@ -54,7 +54,7 @@ func scraped(name string, now float64, scrapeEvery, sampleEvery float64) metrics
 			prev, last = last, ts
 		}
 	}
-	n := metricsv1beta1.NodeMetrics{ObjectMeta: metav1.ObjectMeta{Name: name}, Timestamp: metav1.NewTime(sec(last).Truncate(time.Second))}
+	n := metricsv1beta1.NodeMetrics{Name: name, Timestamp: metav1.NewTime(sec(last).Truncate(time.Second))}
 	if prev >= 0 {
 		n.Window = metav1.Duration{Duration: sec(last).Sub(sec(prev))}
 	}
@@ -147,9 +147,9 @@ func TestOneSampleSeenTwiceIsOnePoint(t *testing.T) {
 	// the sample at 10.6 s: Timestamp 10 s in one list, 30 s - 19.8 s =
 	// 10.2 s in the next (the later sample is at 30.4 s)
 	var e resolutionEstimator
-	e.observe(list(metricsv1beta1.NodeMetrics{ObjectMeta: metav1.ObjectMeta{Name: "n1"}, Timestamp: metav1.NewTime(sec(10)),
+	e.observe(list(metricsv1beta1.NodeMetrics{Name: "n1", Timestamp: metav1.NewTime(sec(10)),
 		Window: metav1.Duration{Duration: 10600 * time.Millisecond}}))
-	e.observe(list(metricsv1beta1.NodeMetrics{ObjectMeta: metav1.ObjectMeta{Name: "n1"}, Timestamp: metav1.NewTime(sec(30)),
+	e.observe(list(metricsv1beta1.NodeMetrics{Name: "n1", Timestamp: metav1.NewTime(sec(30)),
 		Window: metav1.Duration{Duration: 19800 * time.Millisecond}}))
 	if got := len(e.points["n1"]); got != 3 {
 		t.Errorf("points = %v, want 3 (0, 10, 30)", e.points["n1"])
