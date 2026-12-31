@@ -295,7 +295,7 @@ func TestAlerts(t *testing.T) {
 	ctx := context.Background()
 	limit := resource.MustParse("256Mi")
 	hog := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{Name: "hog", Namespace: appNS},
+		Name: "hog", Namespace: appNS,
 		Spec: corev1.PodSpec{Containers: []corev1.Container{{
 			Name: "hog", Image: "kubeglance-e2e-helper:e2e", ImagePullPolicy: corev1.PullNever,
 			// 236 MiB plus the Go runtime is about 93 % of 256 MiB: over the
